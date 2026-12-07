@@ -45,11 +45,13 @@ jobs:
 
       - name: Build project
         uses: game-ci/unity-builder@v4
+
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
+          verbose: true
           targetPlatform: ${{ matrix.target }}
           buildName: ${{ matrix.name }}
           buildsPath: build
