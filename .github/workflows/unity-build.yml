@@ -1,0 +1,57 @@
+name: Unity Multiplayer Builds
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows Client
+            target: StandaloneWindows64
+            os: windows-latest
+            server: false
+
+          - name: Linux Client
+            target: StandaloneLinux64
+            os: ubuntu-latest
+            server: false
+
+          - name: Linux Headless Server
+            target: StandaloneLinux64
+            os: ubuntu-latest
+            server: true
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Build project
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: ${{ matrix.target }}
+          buildName: ${{ matrix.name }}
+          buildsPath: build
+          allowDirtyBuild: true
+          additionalParameters: ${{ matrix.server && '-standaloneBuildSubtarget Server' || '' }}
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: build
+          if-no-files-found: error
