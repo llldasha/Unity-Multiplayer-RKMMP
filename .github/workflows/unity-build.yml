@@ -58,6 +58,18 @@ jobs:
           allowDirtyBuild: true
           customParameters: ${{ matrix.server && '-standaloneBuildSubtarget Server' || '' }}
 
+      - name: Show Windows Unity Editor log
+        if: always() && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $log = "Builds/Logs/Editor.log"
+          if (Test-Path $log) {
+            Write-Host "=== Unity Editor.log (last 300 lines) ==="
+            Get-Content $log -Tail 300
+          } else {
+            Write-Host "Unity Editor.log not found at $log"
+          }
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
