@@ -47,7 +47,7 @@ jobs:
           buildName: ${{ matrix.name }}
           buildsPath: build
           allowDirtyBuild: true
-          additionalParameters: ${{ matrix.server && '-standaloneBuildSubtarget Server' || '' }}
+          customParameters: ${{ matrix.server && '-standaloneBuildSubtarget Server' || '' }}
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
